@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Restaurant Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Restaurant Management System</h1>
+        <p class="intro">A simple web application to manage food items and customer orders.</p>
+
+        <section class="card">
+            <h2>Add Food Item</h2>
+            <form action="/add-item" method="POST">
+                <input type="text" name="name" placeholder="Food name" required>
+                <input type="number" name="price" placeholder="Price (₹)" min="1" step="0.01" required>
+                <button type="submit">Add Item</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Menu</h2>
+            {% if menu_items %}
+            <table>
+                <tr><th>ID</th><th>Food Item</th><th>Price</th><th>Action</th></tr>
+                {% for item in menu_items %}
+                <tr>
+                    <td>{{ item[0] }}</td>
+                    <td>{{ item[1] }}</td>
+                    <td>₹{{ "%.2f"|format(item[2]) }}</td>
+                    <td><a class="delete" href="/delete-item/{{ item[0] }}">Delete</a></td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p>No food items added yet. Add your first item above.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Place Customer Order</h2>
+            {% if menu_items %}
+            <form action="/place-order" method="POST">
+                <input type="text" name="customer" placeholder="Customer name" required>
+                <select name="item_id" required>
+                    {% for item in menu_items %}
+                    <option value="{{ item[0] }}">{{ item[1] }} - ₹{{ "%.2f"|format(item[2]) }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Place Order</button>
+            </form>
+            {% else %}
+            <p>Please add a food item before placing an order.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Customer Orders</h2>
+            {% if orders %}
+            <table>
+                <tr><th>Order ID</th><th>Customer</th><th>Item</th><th>Price</th><th>Status</th><th>Update</th></tr>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order[0] }}</td><td>{{ order[1] }}</td><td>{{ order[2] }}</td>
+                    <td>₹{{ "%.2f"|format(order[3]) }}</td><td>{{ order[4] }}</td>
+                    <td>
+                        <form class="status-form" action="/update-status/{{ order[0] }}" method="POST">
+                            <select name="status">
+                                <option>Pending</option>
+                                <option>Preparing</option>
+                                <option>Completed</option>
+                            </select>
+                            <button type="submit">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p>No orders have been placed yet.</p>
+            {% endif %}
+        </section>
+        <footer>Mini Project | Built using Python, Flask and SQLite</footer>
+    </div>
+</body>
+</html>
